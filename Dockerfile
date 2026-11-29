@@ -1,11 +1,11 @@
-FROM node:24-bookworm-slim AS base
+FROM node:26-bookworm-slim AS base
 WORKDIR /app
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 COPY package.json ./
 COPY src/ ./src/
 
-FROM node:24-bookworm-slim AS launcher-build
+FROM node:26-bookworm-slim AS launcher-build
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev \
     && rm -rf /var/lib/apt/lists/*
 COPY runner/launch.c /tmp/launch.c

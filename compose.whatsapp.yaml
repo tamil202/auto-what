@@ -1,0 +1,8 @@
+# Optional overlay for a host-run worker. Apply alongside compose.production.yaml.
+services:
+  mcp:
+    group_add: ["${WA_SOCKET_GID:?Set WA_SOCKET_GID to the worker socket group}"]
+    environment:
+      MCP_WHATSAPP_SOCKET: /ipc/whatsapp/worker.sock
+    volumes:
+      - ${WA_SOCKET_HOST_DIR:?Set WA_SOCKET_HOST_DIR to the worker socket directory}:/ipc/whatsapp:ro

@@ -1,0 +1,124 @@
+services:
+  mcp:
+    build: .
+    init: true
+    restart: unless-stopped
+
+    environment:
+      HOST: 0.0.0.0
+      NODE_OPTIONS: "--max-old-space-size=48 --max-semi-space-size=2"
+
+      MCP_DATA: /workspace
+      MCP_MAX_FILE_BYTES: ${MCP_MAX_FILE_BYTES:-262144}
+      MCP_STATE: /data/files/auth
+      MCP_PROJECTS_ROOT: /projects
+      MCP_PROJECT_USERS: ${MCP_PROJECT_USERS:-}
+      MCP_NPM_POLICIES: ${MCP_NPM_POLICIES:-}
+      MCP_DEPENDENCY_CACHE: /cache/_cacache
+      MCP_DEPENDENCY_AUTOFETCH: ${MCP_DEPENDENCY_AUTOFETCH:-0}
+      MCP_NPM_REGISTRY_LOOKUPS: ${MCP_NPM_REGISTRY_LOOKUPS:-0}
+      MCP_RUNNER_SOCKET: /ipc/control/runner.sock
+
+      MCP_SIGNING_KEY: ${MCP_SIGNING_KEY:-}
+      MCP_INITIAL_REFRESH_TOKEN: ${MCP_INITIAL_REFRESH_TOKEN:-}
+      MCP_OAUTH_CLIENTS: ${MCP_OAUTH_CLIENTS:-[]}
+      MCP_OAUTH_ISSUER: ${MCP_OAUTH_ISSUER:-}
+      MCP_OAUTH_CLIENT_ID: ${MCP_OAUTH_CLIENT_ID:-}
+      MCP_OAUTH_CLIENT_SECRET: ${MCP_OAUTH_CLIENT_SECRET:-}
+      MCP_OAUTH_OWNER_KEY: ${MCP_OAUTH_OWNER_KEY:-}
+      MCP_OAUTH_REDIRECT_URI: ${MCP_OAUTH_REDIRECT_URI:-}
+      MCP_OAUTH_INSPECTOR_REDIRECT_URI: ${MCP_OAUTH_INSPECTOR_REDIRECT_URI:-}
+
+    ports:
+      - "127.0.0.1:${MCP_PUBLISHED_PORT:-2122}:2122"
+
+    volumes:
+      - files:/data
+      - ${MCP_WORKSPACE_HOST:-./workspace}:/workspace:rw
+      - runner-control:/ipc/control:ro
+      - dependency-control:/ipc/dependencies:ro
+      - ${MCP_NPM_CACHE_HOST:-./npm-cache}/_cacache:/cache/_cacache:ro
+      - ${MCP_PROJECTS_HOST:-./project-data}:/projects:rw
+
+    group_add: ["2212"]
+
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+    pids_limit: 64
+    mem_limit: 128m
+
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "2"
+
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:2122/api/v1/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  runner:
+    extends:
+      file: compose.runner.yaml
+      service: runner-base
+    volumes:
+      - ${MCP_PROJECTS_HOST:-./project-data}/.exports/default:/workspace:ro
+      - runner-control:/ipc/control
+      - runner-relay:/ipc/relay
+
+  app-relay:
+    build:
+      context: .
+      target: relay
+    init: true
+    restart: unless-stopped
+    depends_on:
+      runner:
+        condition: service_healthy
+    networks: [app-preview]
+    ports:
+      - "127.0.0.1:${MCP_PREVIEW_PUBLISHED_PORT:-2211}:2211"
+    group_add: ["2213"]
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=24 --max-semi-space-size=1"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 24
+    mem_limit: 64m
+    volumes:
+      - runner-relay:/ipc/relay:ro
+    logging:
+      driver: local
+      options: {max-size: "2m", max-file: "2"}
+
+  dependency-broker:
+    profiles: [dependency-provisioning]
+    build:
+      context: .
+      target: dependency-broker
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 24
+    mem_limit: 96m
+    cpus: 0.5
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=32 --max-semi-space-size=2"
+    volumes:
+      - dependency-control:/ipc/dependencies
+      - ${MCP_NPM_CACHE_HOST:-./npm-cache}/_cacache:/cache/_cacache
+
+volumes:
+  files:
+  runner-control:
+  dependency-control:
+  runner-relay:
+
+networks:
+  app-preview:

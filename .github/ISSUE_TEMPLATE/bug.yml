@@ -1,0 +1,14 @@
+name: Report a bug
+description: Report a reproducible Auto-What problem
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Behavior and reproduction steps
+      description: Exclude tokens, URLs containing credentials, QR codes, phone numbers and message data.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version, OS, architecture and client

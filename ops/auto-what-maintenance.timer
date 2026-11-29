@@ -1,0 +1,9 @@
+[Unit]
+Description=Check Auto What MCP Docker retention each morning
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

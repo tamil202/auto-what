@@ -1,0 +1,11 @@
+# Optional host workspace for the standalone production Compose service.
+services:
+  mcp:
+    environment:
+      MCP_DATA: /workspace
+    volumes:
+      - type: bind
+        source: ${MCP_WORKSPACE_HOST:?Run autowhat init or set MCP_WORKSPACE_HOST}
+        target: /workspace
+        bind:
+          create_host_path: false

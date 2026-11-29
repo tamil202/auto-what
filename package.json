@@ -1,0 +1,52 @@
+{
+  "name": "autowhat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "token": "node --env-file-if-exists=.env ops/token.mjs",
+    "scan:secrets": "node ops/scan-secrets.mjs",
+    "test": "node --test",
+    "lint": "eslint bin src ops test integrations/whatsapp",
+    "pack:check": "sh scripts/check-package.sh",
+    "smoke": "sh scripts/smoke-compose.sh && sh scripts/smoke-development.sh && node ops/smoke-whatsapp.mjs",
+    "smoke:browser": "node ops/smoke-browser.mjs"
+  },
+  "devDependencies": {
+    "eslint": "9.39.5"
+  },
+  "description": "Self-hosted MCP workspace tools with an optional WhatsApp worker",
+  "license": "UNLICENSED",
+  "bin": {
+    "autowhat": "bin/autowhat.js"
+  },
+  "exports": {
+    "./config": "./src/config.js"
+  },
+  "files": [
+    "bin/autowhat.js",
+    "src/*.js",
+    "ops/token.mjs",
+    "docs/*.md",
+    "README.md",
+    "AUTHENTICATION.md",
+    "ARCHITECTURE.md",
+    "INSTALLATION.md",
+    "MCP_TOOLS.md",
+    "TROUBLESHOOTING.md",
+    "THIRD_PARTY_NOTICES.md",
+    "integrations/whatsapp/index.html",
+    "integrations/whatsapp/*.mjs",
+    "integrations/whatsapp/package.json",
+    "integrations/whatsapp/package-lock.json",
+    "OPEN_SOURCE_RELEASE_REPORT.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md"
+  ]
+}

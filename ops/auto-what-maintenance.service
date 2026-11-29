@@ -1,0 +1,7 @@
+[Unit]
+Description=Rotate Auto What MCP Docker logs and prune its build cache
+
+[Service]
+Type=oneshot
+ExecStart=%h/service/auto-what/ops/docker-maintenance.sh
+TimeoutStartSec=10min

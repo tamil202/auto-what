@@ -1,0 +1,38 @@
+services:
+  runner-base:
+    build:
+      context: .
+      target: execution
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 5s
+    depends_on:
+      mcp:
+        condition: service_healthy
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_READ_SEARCH, KILL, SETGID, SETUID]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 48
+    mem_limit: 256m
+    cpus: 0.75
+    environment:
+      RUNNER_DISPOSABLE: '1'
+      RUNNER_NPM_CACHE: /npm-cache
+      MCP_NPM_TIMEOUT_MS: ${MCP_NPM_TIMEOUT_MS:-90000}
+      MCP_NPM_HYDRATE: ${MCP_NPM_HYDRATE:-0}
+      NODE_OPTIONS: "--max-old-space-size=32 --max-semi-space-size=2"
+    volumes:
+      - ${MCP_NPM_CACHE_HOST:-./npm-cache}/_cacache:/npm-cache/_cacache:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get({socketPath:'/ipc/control/runner.sock',path:'/health'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 15s
+      start_period: 5s
+      timeout: 3s
+      retries: 3
+    logging:
+      driver: local
+      options: {max-size: "2m", max-file: "2"}

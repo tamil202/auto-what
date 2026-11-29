@@ -1,0 +1,13 @@
+.env*
+**/.private-auth/
+**/.wwebjs_auth/
+**/.wwebjs_cache/
+**/*.sqlite*
+**/*.log
+**/*.bak
+workspace/
+project-data/
+npm-cache/
+secrets/
+.state/
+cloudflared.config.yml

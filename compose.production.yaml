@@ -1,0 +1,55 @@
+services:
+  mcp:
+    build:
+      context: .
+      target: mcp
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 1.0
+    stop_grace_period: 35s
+    ports:
+      - "127.0.0.1:${PUBLISHED_PORT:-2122}:2122"
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=48 --max-semi-space-size=2"
+      HOST: 0.0.0.0
+      MCP_DATA: /data/files/workspace
+      MCP_STATE: /data/files/auth
+      MCP_PUBLIC_ORIGIN: ${MCP_PUBLIC_ORIGIN:-}
+      MCP_OAUTH_ISSUER: ${MCP_OAUTH_ISSUER:-}
+      MCP_OAUTH_CLIENT_ID: ${MCP_OAUTH_CLIENT_ID:-}
+      MCP_OAUTH_CLIENT_SECRET: ${MCP_OAUTH_CLIENT_SECRET:-}
+      MCP_OAUTH_CLIENT_SECRET_FILE: ${MCP_OAUTH_CLIENT_SECRET_FILE:-}
+      MCP_OAUTH_OWNER_KEY: ${MCP_OAUTH_OWNER_KEY:-}
+      MCP_OAUTH_OWNER_KEY_FILE: ${MCP_OAUTH_OWNER_KEY_FILE:-}
+      MCP_OAUTH_REDIRECT_URI: ${MCP_OAUTH_REDIRECT_URI:-}
+      MCP_OAUTH_INSPECTOR_REDIRECT_URI: ${MCP_OAUTH_INSPECTOR_REDIRECT_URI:-}
+      MCP_OAUTH_CLIENTS: ${MCP_OAUTH_CLIENTS:-[]}
+      MCP_AUTH_MODE: ${MCP_AUTH_MODE:-auto}
+      MCP_ENABLE_BEARER: ${MCP_ENABLE_BEARER:-0}
+      MCP_MAX_CONCURRENT: ${MCP_MAX_CONCURRENT:-8}
+      MCP_MAX_FILE_BYTES: ${MCP_MAX_FILE_BYTES:-262144}
+      MCP_MAX_REQUEST_BYTES: ${MCP_MAX_REQUEST_BYTES:-409600}
+      MCP_REQUEST_TIMEOUT_MS: ${MCP_REQUEST_TIMEOUT_MS:-30000}
+      MCP_RATE_LIMIT: ${MCP_RATE_LIMIT:-120}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - files:/data
+      - ${MCP_SECRETS_HOST:-./secrets}:/run/auto-what-secrets:ro
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "2"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:2122/readyz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+volumes:
+  files:

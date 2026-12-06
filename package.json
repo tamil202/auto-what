@@ -17,7 +17,7 @@
     "smoke:browser": "node ops/smoke-browser.mjs"
   },
   "devDependencies": {
-    "eslint": "9.39.5"
+    "eslint": "10.16.0"
   },
   "description": "Self-hosted MCP workspace tools with an optional WhatsApp worker",
   "license": "UNLICENSED",
